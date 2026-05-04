@@ -1,0 +1,174 @@
+import random
+from typing import Self
+from chess import * 
+
+class TournamentManager:
+    _tournaments: dict[str,"Tournament"]
+    _tournaments_players: dict[str,list[str]]
+    _registered_players: dict[str,Player]
+    _match_manager: MatchManager
+    _tournaments_stats: dict[str,dict[str,list]]
+
+    @property
+    def tournament(self)->list["Tournament"]:
+        return list(self._tournaments.values()) 
+
+    def __init__(self,matchManager:MatchManager) -> None:
+        self._tournaments = {}
+        self._tournaments_players = {}
+        self._registered_players = {}
+        self._match_manager = matchManager
+        self._tournaments_stats = {}
+    
+    def encode_tournament(self, tournament:Tournament):
+        if tournament.id in self._tournaments:
+            return
+
+        self._tournaments[tournament.id] = tournament
+        self._tournaments_players[tournament.id] = [] 
+
+    def create_tournament(self, name:str, location:str, capacity:IntRange, elo_requirement:IntRange,category:TournamentCategory,woman_only=False)->Tournament|None:
+        tour = Tournament(name,location,capacity,category,elo_requirement,woman_only) 
+        self._tournaments[tour.id] = tour
+        self._tournaments_players[tour.id] = []
+        
+        return tour
+    
+    def register_player(self,player:Player, tournament_id:str)->bool:
+        if tournament_id not in self._tournaments:
+            return False
+
+        tour = self._tournaments[tournament_id]
+
+        if not tour.can_register_player(player) or player.id in self._tournaments_players[tour.id] :
+            return False
+
+        if player.id not in self._registered_players:
+            self._registered_players[player.id] = player
+
+        tour_players = self._tournaments_players[tour.id]
+        tour.size+=1
+        tour_players.append(player.id)
+
+        return True
+
+    def withdraw_player(self,player:Player, tournament_id:str)->bool:
+        if tournament_id not in self._tournaments:
+            return False
+
+        tour = self._tournaments[tournament_id]
+        tour_players = self._tournaments_players[tour.id]
+
+        if not tour.status == TournamentStatus.WAITING or not player.id in tour_players:
+            return False
+
+        idx = tour_players.index(player.id)
+        if idx <0 :
+            return False
+
+        tour_players.remove(player.id)
+        tour.size-=1
+
+        return True
+
+    
+    def start_tournament(self,id:str)->bool:
+        if id not in self._tournaments:
+            return False
+
+        tour = self._tournaments[id]
+        self._match_manager.generate_matchs(tour.id,self._tournaments_players[tour.id])
+        tour.round +=1
+
+        return tour.start()
+
+
+    def search(self, opitons, include_closed=False):
+        result:list["Tournament"] = []
+
+        for _,val in self._tournaments.items():
+
+            if not include_closed and not val.is_open:
+                continue
+
+            if val.is_fiting_filter(opitons):
+                result.append(val)
+
+        return result
+
+    def next_round(self, tournament_id:str ,simulate_score=False):
+        if not tournament_id in self._tournaments:
+            return False
+
+        tour = self._tournaments[tournament_id]
+        matchs:list["Match"] = self._match_manager.get_round_matchs(tournament_id,tour.round);
+        if len(matchs) == 0 :
+            return False
+
+        if not tour.id in self._tournaments_stats: 
+            self._tournaments_stats[tournament_id] = {}
+
+
+        for match in matchs:
+            if match.result == MatchResult.PLAYING and not simulate_score:
+                return
+            elif match.result == MatchResult.PLAYING:
+                rnd = random.randint(0,100)
+                if rnd <30:
+                    self._match_manager.set_match_result(tournament_id,match.id,MatchResult.WHITE)
+                elif rnd < 60:
+                    self._match_manager.set_match_result(tournament_id,match.id,MatchResult.BLACK)
+                else:
+                    self._match_manager.set_match_result(tournament_id,match.id,MatchResult.DRAW)
+
+
+
+            if not match.white_player_id in self._tournaments_stats[tournament_id]:
+                self._tournaments_stats[tournament_id][match.white_player_id] = [0,0,0]
+
+
+            if not match.black_player_id in self._tournaments_stats[tournament_id]:
+                self._tournaments_stats[tournament_id][match.black_player_id] = [0,0,0]
+
+            match match.result:
+                case MatchResult.WHITE:
+                    self._tournaments_stats[tournament_id][match.white_player_id][0]+=1
+                    self._tournaments_stats[tournament_id][match.black_player_id][1]+=1
+                    pass
+
+                case MatchResult.BLACK:
+                    self._tournaments_stats[tournament_id][match.white_player_id][1]+=1
+                    self._tournaments_stats[tournament_id][match.black_player_id][0]+=1
+                    pass
+
+                case MatchResult.DRAW:
+                    self._tournaments_stats[tournament_id][match.white_player_id][2]+=1
+                    self._tournaments_stats[tournament_id][match.black_player_id][2]+=1
+                    pass
+
+        tour.round +=1
+        return True
+
+
+    def display_tournament(self,tournament_id:str)->str:
+        if not tournament_id in self._tournaments:
+            return ""
+
+        tour = self._tournaments[tournament_id]
+        tour_players = self._tournaments_players[tournament_id]
+        result = [tour.__str__()]
+
+        rank = []
+        
+        for p in tour_players:
+            (w,l,d) = self._tournaments_stats[tournament_id][p]
+            rank.append((f" - {self._registered_players[p]} \t| W:{w} L:{l} D:{d} | {w+0.5*d}",w+0.5*d))
+
+        rank.sort(key=lambda x:x[1],reverse=True)
+
+        for elem in rank:
+            result.append(elem[0])
+
+        result.append(self._match_manager.displayMatch(tournament_id,tour.round-1,self._registered_players))
+
+        return "\n".join(result)

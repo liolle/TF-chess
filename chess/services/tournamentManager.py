@@ -26,11 +26,13 @@ class TournamentManager:
 
         self._tournaments[tournament.id] = tournament
         self._tournaments_players[tournament.id] = [] 
+        self._tournaments_stats[tournament.id] = {}
 
     def create_tournament(self, name:str, location:str, capacity:IntRange, elo_requirement:IntRange,category:TournamentCategory,woman_only=False)->Tournament|None:
         tour = Tournament(name,location,capacity,category,elo_requirement,woman_only) 
         self._tournaments[tour.id] = tour
         self._tournaments_players[tour.id] = []
+        self._tournaments_stats[tour.id] = {}
         
         return tour
     
@@ -159,6 +161,8 @@ class TournamentManager:
         result = [tour.__str__()]
 
         rank = []
+
+        print(self._tournaments_stats)
         
         for p in tour_players:
             (w,l,d) = self._tournaments_stats[tournament_id][p]

@@ -17,7 +17,7 @@ def test_invalid_initialisation(name,location,capacity,elo_requirement):
 
 
 def test_tournament_registration_duplicate(chestPlayers:list["Player"]):
-    t_manager = TournamentManager()
+    t_manager = TournamentManager(MatchManager())
     tour = t_manager.create_tournament("Southall Junior ECF Rapidplay","London",IntRange(2,32),IntRange(0,3000),TournamentCategory.SENIOR)
 
     assert tour != None
@@ -30,7 +30,7 @@ def test_tournament_registration_duplicate(chestPlayers:list["Player"]):
     assert tour.size == 1
 
 def test_tournament_registration_no_space(chestPlayers:list["Player"]):
-    t_manager = TournamentManager()
+    t_manager = TournamentManager(MatchManager())
     tour = t_manager.create_tournament("Southall Junior ECF Rapidplay","London",IntRange(2,4),IntRange(0,3000),TournamentCategory.SENIOR)
 
     assert tour != None
@@ -46,7 +46,7 @@ def test_tournament_registration_no_space(chestPlayers:list["Player"]):
     assert tour.size == 4
 
 def test_tournament_registration_invalid_rank():
-    t_manager = TournamentManager()
+    t_manager = TournamentManager(MatchManager())
     tour = t_manager.create_tournament("Southall Junior ECF Rapidplay","London",IntRange(2,12),IntRange(0,1500),TournamentCategory.SENIOR)
     assert tour != None
 
@@ -71,7 +71,7 @@ def test_tournament_registration_invalid_rank():
 
 def test_tournament_registration_invalid_category_junior():
     # age<18
-    t_manager = TournamentManager()
+    t_manager = TournamentManager(MatchManager())
     tour = t_manager.create_tournament("Southall Junior ECF Rapidplay","London",IntRange(2,12),IntRange(0,3000),TournamentCategory.JUNIOR)
     assert tour != None
 
@@ -94,7 +94,7 @@ def test_tournament_registration_invalid_category_junior():
 
 def test_tournament_registration_invalid_gender():
     # age<18
-    t_manager = TournamentManager()
+    t_manager = TournamentManager(MatchManager())
     tour = t_manager.create_tournament("Southall Junior ECF Rapidplay","London",IntRange(2,12),IntRange(0,3000),TournamentCategory.SENIOR,woman_only=True)
     assert tour != None
 
@@ -115,7 +115,7 @@ def test_tournament_registration_invalid_gender():
     assert registered == False
 
 def test_tournament_withdraw():
-    t_manager = TournamentManager()
+    t_manager = TournamentManager(MatchManager())
     tour = t_manager.create_tournament("Southall Junior ECF Rapidplay","London",IntRange(2,12),IntRange(0,3000),TournamentCategory.SENIOR)
     assert tour != None
 
@@ -145,7 +145,7 @@ def test_tournament_withdraw():
     assert withdraw == False
 
 def test_tournament_withdraw_started():
-    t_manager = TournamentManager()
+    t_manager = TournamentManager(MatchManager())
     tour = t_manager.create_tournament("Southall Junior ECF Rapidplay","London",IntRange(2,12),IntRange(0,3000),TournamentCategory.SENIOR)
     assert tour != None
 
@@ -170,7 +170,7 @@ def test_tournament_withdraw_started():
     assert tour.size == 5
 
 def test_tournament_registration_started():
-    t_manager = TournamentManager()
+    t_manager = TournamentManager(MatchManager())
     tour = t_manager.create_tournament("Southall Junior ECF Rapidplay","London",IntRange(2,12),IntRange(0,3000),TournamentCategory.SENIOR)
     assert tour != None
 
@@ -197,7 +197,7 @@ def test_tournament_registration_started():
 
 
 def test_tournament_start():
-    t_manager = TournamentManager()
+    t_manager = TournamentManager(MatchManager())
     tour = t_manager.create_tournament("Southall Junior ECF Rapidplay","London",IntRange(2,12),IntRange(0,3000),TournamentCategory.SENIOR)
     assert tour != None
 

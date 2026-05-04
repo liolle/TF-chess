@@ -1,6 +1,7 @@
 import pytest
 from datetime import date
 from chess import Player,Gender, TournamentManager
+from chess.services.matchManager import MatchManager
 
 @pytest.fixture
 def chestPlayers():
@@ -25,5 +26,5 @@ def chestPlayers():
 
 @pytest.fixture
 def tounamentManagerState00():
-    manager = TournamentManager()
+    manager = TournamentManager(MatchManager())
 

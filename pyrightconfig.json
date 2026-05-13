@@ -1,5 +1,5 @@
 {
-  "include": ["chess", "tests"],
+  "include": ["chess", "tests","db"],
   "extraPaths": ["."],
   "pythonVersion": "3.14"
 }

@@ -4,8 +4,10 @@ from chess import *
 from chess.types import tournament
 import time
 import threading
+from db import Connection, Base, engine
 
 
+'''
 def clear():
     print('\033[2J\033[H', end='')
 
@@ -56,6 +58,9 @@ def main():
         render(tournament_manager,tournament.id)
         time.sleep(1)
         pass
+'''
+def main():
+    Base.metadata.create_all(engine)
 
 
 if __name__ == '__main__':

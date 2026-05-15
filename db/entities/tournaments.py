@@ -7,7 +7,7 @@ from db import Base, Games
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from db import Tournaments
+    from db import Tournaments, Users
 
 
 class Tournaments(Base):
@@ -28,6 +28,13 @@ class Tournaments(Base):
         "Games",
         foreign_keys="Games.tournament_id",
         back_populates="tournament"
+    )
+
+    players : Mapped[list["Users"]] = relationship(
+        "PlayerTournaments",
+        foreign_keys="PlayerTournaments.tournament_id",
+        back_populates="tournament",
+        cascade="all, delete-orphan"
     )
 
     __table_args__ = (

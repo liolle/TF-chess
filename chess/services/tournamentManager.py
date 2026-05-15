@@ -112,6 +112,7 @@ class TournamentManager:
                 tnm = Tournament(name,location,IntRange(getattr(capacity,"lower"),getattr(capacity,"upper")),TournamentCategory.SENIOR,IntRange(getattr(elo_requirement,"lower"),getattr(elo_requirement,"upper")),woman_only) 
                 print(tnm)
                 tournaments.append(tnm)
+                print(tour[0].games)
         return tournaments
 
     def show_tournament_playes(self, tournament_id:int):

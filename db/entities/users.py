@@ -7,7 +7,7 @@ from enum import Enum as pyEnum
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from db import Games
+    from db import Games, Tournaments
 
 
 class GenderEnum(pyEnum):
@@ -38,6 +38,13 @@ class Users(Base):
         "Games",
         foreign_keys="Games.white_player_id",
         back_populates="white_player"
+    )
+
+    tournaments : Mapped[list["Tournaments"]] = relationship(
+        "PlayerTournaments",
+        foreign_keys="PlayerTournaments.player_id",
+        back_populates="player",
+        cascade="all, delete-orphan"
     )
 
     __table_args__ = (

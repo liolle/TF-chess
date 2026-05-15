@@ -26,7 +26,7 @@ class Tournaments(Base):
     # relationships
     games: Mapped[list["Games"]] = relationship(
         "Games",
-        foreign_keys="Games.tournaments_id",
+        foreign_keys="Games.tournament_id",
         back_populates="tournament"
     )
 

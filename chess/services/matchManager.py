@@ -1,8 +1,10 @@
 import random
 from chess import Match,Player,MatchResult
+from db import Games, Connection
+from sqlalchemy import select
+
 class MatchManager:
     _matchs:dict[str,dict[str,"Match"]]
-
 
 
     def __init__(self) -> None:
@@ -87,6 +89,12 @@ class MatchManager:
 
         result = f"\n== Round: {round} ==" 
         matchs:dict[str,"Match"] = self._matchs[tournament_id]
+
+        stm = select(Games).where(Games.tournament_id == tournament_id)
+        
+        with Connection() as conn:
+            games = conn.execute(stm).all()
+            pass
         
         for _,match in matchs.items():
             text = ""

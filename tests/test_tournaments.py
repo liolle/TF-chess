@@ -1,7 +1,7 @@
 import pytest
 from datetime import date
 from chess import *
-from chess.types import player
+from chess.dto import player
 
 @pytest.mark.parametrize("name,location,capacity,elo_requirement",[
     ("","London",IntRange(2,32),IntRange(0,3000)),
@@ -51,11 +51,11 @@ def test_tournament_registration_invalid_rank():
     assert tour != None
 
     players = [
-        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.FEMALE),  # Default ELO 1200
-        Player("BobBuilder", "bob@example.com", date(1992, 7, 22), Gender.MALE, 1500),
-        Player("CarolDanvers", "carol@example.com", date(1985, 10, 17), Gender.FEMALE, 1800),
-        Player("DavidSmith", "david@example.com", date(2000, 1, 5), Gender.MALE, 950),
-        Player("EvaGreen", "eva@example.com", date(1995, 6, 10), Gender.FEMALE, 2600),
+        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.woman),  # Default ELO 1200
+        Player("BobBuilder", "bob@example.com", date(1992, 7, 22), Gender.man, 1500),
+        Player("CarolDanvers", "carol@example.com", date(1985, 10, 17), Gender.woman, 1800),
+        Player("DavidSmith", "david@example.com", date(2000, 1, 5), Gender.man, 950),
+        Player("EvaGreen", "eva@example.com", date(1995, 6, 10), Gender.woman, 2600),
     ]
 
     registered = t_manager.register_player(players[0],tour.id)
@@ -76,10 +76,10 @@ def test_tournament_registration_invalid_category_junior():
     assert tour != None
 
     players = [
-        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.FEMALE), 
-        Player("BobBuilder", "bob@example.com", date(2010, 7, 22), Gender.MALE, 1500),
-        Player("CarolDanvers", "carol@example.com", date(1985, 10, 17), Gender.FEMALE, 1800),
-        Player("DavidSmith", "david@example.com", date(2016, 1, 5), Gender.MALE, 950),
+        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.woman), 
+        Player("BobBuilder", "bob@example.com", date(2010, 7, 22), Gender.man, 1500),
+        Player("CarolDanvers", "carol@example.com", date(1985, 10, 17), Gender.woman, 1800),
+        Player("DavidSmith", "david@example.com", date(2016, 1, 5), Gender.man, 950),
     ]
 
     registered = t_manager.register_player(players[0],tour.id)
@@ -99,10 +99,10 @@ def test_tournament_registration_invalid_gender():
     assert tour != None
 
     players = [
-        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.FEMALE), 
-        Player("BobBuilder", "bob@example.com", date(2010, 7, 22), Gender.MALE, 1500),
-        Player("CarolDanvers", "carol@example.com", date(1985, 10, 17), Gender.FEMALE, 1800),
-        Player("DavidSmith", "david@example.com", date(2016, 1, 5), Gender.MALE, 950),
+        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.woman), 
+        Player("BobBuilder", "bob@example.com", date(2010, 7, 22), Gender.man, 1500),
+        Player("CarolDanvers", "carol@example.com", date(1985, 10, 17), Gender.woman, 1800),
+        Player("DavidSmith", "david@example.com", date(2016, 1, 5), Gender.man, 950),
     ]
 
     registered = t_manager.register_player(players[0],tour.id)
@@ -120,11 +120,11 @@ def test_tournament_withdraw():
     assert tour != None
 
     players = [
-        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.FEMALE),  # Default ELO 1200
-        Player("BobBuilder", "bob@example.com", date(1992, 7, 22), Gender.MALE, 1500),
-        Player("CarolDanvers", "carol@example.com", date(1985, 10, 17), Gender.FEMALE, 1800),
-        Player("DavidSmith", "david@example.com", date(2000, 1, 5), Gender.MALE, 950),
-        Player("EvaGreen", "eva@example.com", date(1995, 6, 10), Gender.FEMALE, 2600),
+        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.woman),  # Default ELO 1200
+        Player("BobBuilder", "bob@example.com", date(1992, 7, 22), Gender.man, 1500),
+        Player("CarolDanvers", "carol@example.com", date(1985, 10, 17), Gender.woman, 1800),
+        Player("DavidSmith", "david@example.com", date(2000, 1, 5), Gender.man, 950),
+        Player("EvaGreen", "eva@example.com", date(1995, 6, 10), Gender.woman, 2600),
     ]
 
     registered = t_manager.register_player(players[0],tour.id)
@@ -150,11 +150,11 @@ def test_tournament_withdraw_started():
     assert tour != None
 
     players = [
-        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.FEMALE),  # Default ELO 1200
-        Player("BobBuilder", "bob@example.com", date(1992, 7, 22), Gender.MALE, 1500),
-        Player("CarolDanvers", "carol@example.com", date(1985, 10, 17), Gender.FEMALE, 1800),
-        Player("DavidSmith", "david@example.com", date(2000, 1, 5), Gender.MALE, 950),
-        Player("EvaGreen", "eva@example.com", date(1995, 6, 10), Gender.FEMALE, 2600),
+        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.woman),  # Default ELO 1200
+        Player("BobBuilder", "bob@example.com", date(1992, 7, 22), Gender.man, 1500),
+        Player("CarolDanvers", "carol@example.com", date(1985, 10, 17), Gender.woman, 1800),
+        Player("DavidSmith", "david@example.com", date(2000, 1, 5), Gender.man, 950),
+        Player("EvaGreen", "eva@example.com", date(1995, 6, 10), Gender.woman, 2600),
     ]
 
     t_manager.register_player(players[0],tour.id)
@@ -175,11 +175,11 @@ def test_tournament_registration_started():
     assert tour != None
 
     players = [
-        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.FEMALE),  # Default ELO 1200
-        Player("BobBuilder", "bob@example.com", date(1992, 7, 22), Gender.MALE, 1500),
-        Player("CarolDanvers", "carol@example.com", date(1985, 10, 17), Gender.FEMALE, 1800),
-        Player("DavidSmith", "david@example.com", date(2000, 1, 5), Gender.MALE, 950),
-        Player("EvaGreen", "eva@example.com", date(1995, 6, 10), Gender.FEMALE, 2600),
+        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.woman),  # Default ELO 1200
+        Player("BobBuilder", "bob@example.com", date(1992, 7, 22), Gender.man, 1500),
+        Player("CarolDanvers", "carol@example.com", date(1985, 10, 17), Gender.woman, 1800),
+        Player("DavidSmith", "david@example.com", date(2000, 1, 5), Gender.man, 950),
+        Player("EvaGreen", "eva@example.com", date(1995, 6, 10), Gender.woman, 2600),
     ]
 
     t_manager.register_player(players[0],tour.id)
@@ -202,8 +202,8 @@ def test_tournament_start():
     assert tour != None
 
     players = [
-        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.FEMALE),  # Default ELO 1200
-        Player("BobBuilder", "bob@example.com", date(1992, 7, 22), Gender.MALE, 1500),
+        Player("AliceWonder", "alice@example.com", date(1998, 3, 15), Gender.woman),  # Default ELO 1200
+        Player("BobBuilder", "bob@example.com", date(1992, 7, 22), Gender.man, 1500),
     ]
 
     registered = t_manager.register_player(players[0],tour.id)

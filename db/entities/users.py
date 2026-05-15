@@ -20,7 +20,7 @@ class Users(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(50), nullable=False)
-    email: Mapped[str] = mapped_column(String(50), nullable=True)
+    email: Mapped[str] = mapped_column(String(100), nullable=True)
     elo: Mapped[int] = mapped_column(nullable=False)
     birth_date:Mapped[datetime] = mapped_column(nullable=False) 
     gender: Mapped[str] = mapped_column(String(20), nullable=False)
@@ -45,3 +45,4 @@ class Users(Base):
         UniqueConstraint("username", name="uk_users_username"),
         UniqueConstraint("email", name="uk_users_email"),
     )
+

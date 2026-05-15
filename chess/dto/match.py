@@ -9,7 +9,7 @@ class MatchResult(Enum):
 
 
 class Match:
-    _id:str
+    _id:int
     _tournament_id:str
     _white_player_id:str
     _black_player_id:str
@@ -53,7 +53,10 @@ class Match:
     @round.setter
     def round(self,round:int):
         self._round = round
-
+    
+    @id.setter
+    def id(self, id:int):
+        self._id = id
 
     def __init__(self,tournament_id,white_player_id,black_player_id,round) -> None:
         self._tournament_id = tournament_id
@@ -61,7 +64,7 @@ class Match:
         self._black_player_id = black_player_id
         self._round = round
         self._result = MatchResult.PLAYING
-        self._id = generate_id(18,"MTC") 
+        self._id = 0 
 
     def __repr__(self) -> str:
         return f"{self.tournament_id} Round:[{self.round}] {self.white_player_id} Vs {self.black_player_id}"

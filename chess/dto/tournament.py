@@ -22,7 +22,7 @@ class Tournament:
     _location:str
     _size:int
     _round:int
-    _id:str
+    _id:int
 
     _capacity:IntRange
     _elo_requirement:IntRange
@@ -31,7 +31,7 @@ class Tournament:
 
     # Getters
     @property
-    def id(self) -> str:
+    def id(self) -> int:
         return self._id
 
     @property
@@ -123,7 +123,7 @@ class Tournament:
         self._round = 0
         self._size = 0
         self._status = TournamentStatus.WAITING
-        self._id = generate_id(prefix="TNM")
+        self._id = 0
         self._woman_only = woman_only
 
     def __str__(self) -> str:
@@ -139,7 +139,7 @@ class Tournament:
         if not self.is_open :
             return False
 
-        if self.woman_only and player.gender == Gender.MALE:
+        if self.woman_only and player.gender == Gender.man:
             return False
 
         match self.category:

@@ -1,8 +1,8 @@
 from .utils import generate_id 
-from .types.player import Player,Gender
+from .dto.player import Player,Gender
 from .types.range import IntRange,RangeExeption
-from .types.tournament import Tournament, TournamentCategory, TournamentException,TournamentStatus
-from .types.match import Match, MatchResult
+from .dto.tournament import Tournament, TournamentCategory, TournamentException,TournamentStatus
+from .dto.match import Match, MatchResult
 from .services.tournamentManager import TournamentManager
 from .services.matchManager import MatchManager
 

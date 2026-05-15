@@ -1,13 +1,14 @@
 import random
 from typing import Self
 from chess import * 
+from db import Connection, Users 
 
 class TournamentManager:
-    _tournaments: dict[str,"Tournament"]
-    _tournaments_players: dict[str,list[str]]
-    _registered_players: dict[str,Player]
+    _tournaments: dict[int,"Tournament"]
+    _tournaments_players: dict[int,list[str]]
+    _registered_players: dict[int,Player]
     _match_manager: MatchManager
-    _tournaments_stats: dict[str,dict[str,list]]
+    _tournaments_stats: dict[int,dict[str,list]]
 
     @property
     def tournament(self)->list["Tournament"]:
@@ -19,6 +20,8 @@ class TournamentManager:
         self._registered_players = {}
         self._match_manager = matchManager
         self._tournaments_stats = {}
+
+    
     
     def encode_tournament(self, tournament:Tournament):
         if tournament.id in self._tournaments:
@@ -36,23 +39,19 @@ class TournamentManager:
         
         return tour
     
-    def register_player(self,player:Player, tournament_id:str)->bool:
-        if tournament_id not in self._tournaments:
-            return False
+    def register_player(self,player:Player)->Player|None:
 
-        tour = self._tournaments[tournament_id]
-
-        if not tour.can_register_player(player) or player.id in self._tournaments_players[tour.id] :
-            return False
-
-        if player.id not in self._registered_players:
-            self._registered_players[player.id] = player
-
-        tour_players = self._tournaments_players[tour.id]
-        tour.size+=1
-        tour_players.append(player.id)
-
-        return True
+        try:
+            with Connection() as con:
+                user = Users(username=player.username, elo=player.elo,birth_date=player.birth_date,gender=player.gender.name)
+                con.add(user)
+                con.commit()
+                con.refresh(user)
+                player.id = user.id
+            return player
+        except Exception :
+            print(f"Could not register {player.username} : (probably already exist in the database)")
+            return None
 
     def withdraw_player(self,player:Player, tournament_id:str)->bool:
         if tournament_id not in self._tournaments:

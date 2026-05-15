@@ -5,8 +5,6 @@ import os
 
 load_dotenv()
 
-
-
 DATABASE_URL = (
     f"postgresql+psycopg://"
     f"{os.getenv('POSTGRES_USER')}:"
@@ -16,7 +14,7 @@ DATABASE_URL = (
     f"{os.getenv('POSTGRES_DB')}"
 )
 
-engine = create_engine(url=DATABASE_URL,echo=True)
+engine = create_engine(url=DATABASE_URL,echo=False)
 
 class Base(DeclarativeBase):
     pass

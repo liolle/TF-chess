@@ -2,11 +2,11 @@ from inspect import signature
 import random
 from typing import Self
 
-from sqlalchemy import select
+from sqlalchemy import select, case, and_
 from sqlalchemy.dialects.postgresql import INT4RANGE
 from chess import * 
 from chess.dto import player, tournament
-from db import Connection, Users, Tournaments 
+from db import Connection, Users, Tournaments, PlayerTournaments 
 
 class TournamentManager:
     _tournaments: dict[int,"Tournament"]
@@ -77,6 +77,77 @@ class TournamentManager:
             print(f"Could not register {tournament.name} : (probably already exist in the database)")
             return None
 
+    def enroll_player(self,player_id:int, tournament_id:int):
+        stm = select(
+            Tournaments,
+            case(
+                (PlayerTournaments.player_id.is_(None), False),
+                else_=True
+            ).label("enrolled"),
+            Users
+        ).outerjoin(
+            PlayerTournaments,
+            and_(
+                PlayerTournaments.tournament_id == Tournaments.id,
+                PlayerTournaments.player_id == player_id
+            )
+        ).outerjoin(
+            Users,
+            and_(
+                Users.id == player_id
+            )
+        ).where(Tournaments.id == tournament_id)
+
+        tour = None 
+        with Connection() as con:
+            tour = con.execute(stm).first()
+            
+        
+        if tour == None:
+            return 
+        
+        # validate space left
+        capacity = tour[0].capacity
+        size = tour[0].size
+
+        if size +1 > capacity.upper:
+            print("No spot left")
+            return 
+
+        # validate rank
+        elo_requirement = tour[0].elo_requirement
+        elo = tour[2].elo
+        if not (elo_requirement.lower <= elo <= elo_requirement.upper):
+            print(f"Player does not meet the elo requirement: {elo} => {elo_requirement}")
+            return 
+        # validate gender
+        woman_only = tour[0].woman_only
+        gender = tour[2].gender
+        if woman_only and gender == Gender.man: 
+            print(f"Player does not meet gender requirement: woman_only = {woman_only}")
+            return 
+        # validate duplicate registration
+        enrolled = tour[1]
+        if enrolled :
+            print(f"Player is already registered")
+            return 
+
+        player_tour = PlayerTournaments(player_id=player_id,tournament_id=tournament_id)
+        tournament:Tournaments = tour[0]
+        tournament.size += 1
+
+        try:
+            with Connection() as con:
+                con.add(player_tour)
+                con.commit()
+                con.refresh(tournament)
+
+        except Exception as e:
+            pass
+        print(f"{tournament.capacity}: {tournament.size}")
+
+    def remove_player(self,player_id:int, tournament_id:int):
+        pass
 
     def show_playes(self):
         stm = select(Users)

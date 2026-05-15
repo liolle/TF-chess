@@ -96,13 +96,15 @@ def register_tournament(manager:TournamentManager):
         manager.register_tournament(t)
 
 def main():
-    Base.metadata.create_all(engine)
+    #Base.metadata.create_all(engine)
     manager = TournamentManager(MatchManager())
     #register_users(manager)
     #manager.show_playes()
     #manager.show_tournaments()
 
     #register_tournament(manager)
+    manager.enroll_player(3,1)
+
 
     pass
 

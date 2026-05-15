@@ -1,7 +1,12 @@
+from inspect import signature
 import random
 from typing import Self
+
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import INT4RANGE
 from chess import * 
-from db import Connection, Users 
+from chess.dto import player, tournament
+from db import Connection, Users, Tournaments 
 
 class TournamentManager:
     _tournaments: dict[int,"Tournament"]
@@ -53,6 +58,65 @@ class TournamentManager:
             print(f"Could not register {player.username} : (probably already exist in the database)")
             return None
 
+    def register_tournament(self,tournament:Tournament)->Tournament|None:
+        
+        try:
+            with Connection() as con:
+                tour = Tournaments(name=tournament.name,
+                                   elo_requirement=f"[{tournament.elo_requirement.min},{tournament.elo_requirement.max-1}]",
+                                   woman_only=tournament.woman_only,
+                                   location=tournament.location,
+                                   capacity = f"[{tournament.capacity.min},{tournament.capacity.max-1}]")
+                con.add(tour)
+                con.commit()
+                con.refresh(tour)
+                #player.id = user.id
+            return tournament
+        except Exception as e:
+            print(e)
+            print(f"Could not register {tournament.name} : (probably already exist in the database)")
+            return None
+
+
+    def show_playes(self):
+        stm = select(Users)
+        users = []
+        with Connection() as con:
+            res = con.execute(stm).all()
+            
+            for usr in res:
+                username = usr[0].username
+                email = usr[0].email
+                birth_date = usr[0].birth_date
+                gender = usr[0].gender
+                elo = usr[0].elo
+                id = usr[0].id
+                player = Player(username,email,birth_date,gender,elo)
+                player.id = id
+                print(player)
+                users.append(player)
+        return users
+
+
+    def show_tournaments(self):
+        stm = select(Tournaments)
+        tournaments = []
+        with Connection() as con:
+            res = con.execute(stm).all()
+            for tour in res:
+                name = tour[0].name
+                location = tour[0].location
+                capacity:INT4RANGE = tour[0].capacity
+                elo_requirement:INT4RANGE = tour[0].elo_requirement
+                woman_only = tour[0].woman_only
+                tnm = Tournament(name,location,IntRange(getattr(capacity,"lower"),getattr(capacity,"upper")),TournamentCategory.SENIOR,IntRange(getattr(elo_requirement,"lower"),getattr(elo_requirement,"upper")),woman_only) 
+                print(tnm)
+                tournaments.append(tnm)
+        return tournaments
+
+    def show_tournament_playes(self, tournament_id:int):
+        pass
+
     def withdraw_player(self,player:Player, tournament_id:str)->bool:
         if tournament_id not in self._tournaments:
             return False
@@ -72,7 +136,7 @@ class TournamentManager:
 
         return True
 
-    
+
     def start_tournament(self,id:str)->bool:
         if id not in self._tournaments:
             return False
@@ -162,7 +226,7 @@ class TournamentManager:
         rank = []
 
         print(self._tournaments_stats)
-        
+
         for p in tour_players:
             (w,l,d) = self._tournaments_stats[tournament_id][p]
             rank.append((f" - {self._registered_players[p]} \t| W:{w} L:{l} D:{d} | {w+0.5*d}",w+0.5*d))

@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import CheckConstraint, String, Boolean 
+from sqlalchemy import CheckConstraint, String, Boolean, UniqueConstraint 
 from sqlalchemy.dialects.postgresql import INT4RANGE
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from db import Base, Games
@@ -33,5 +33,7 @@ class Tournaments(Base):
     __table_args__ = (
         CheckConstraint("round >=0", name="ck_tournaments_round"),
         CheckConstraint("size >=0", name="ck_tournaments_size"),
+        UniqueConstraint("name", name="uk_tournaments_name"),
+
     )
 

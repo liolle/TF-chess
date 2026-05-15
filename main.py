@@ -83,21 +83,28 @@ def register_users(manager:TournamentManager):
 
 def register_tournament(manager:TournamentManager):
     tournaments = [
-Tournament(
+        Tournament(
             "Richmond Blitz Tournament",
             "London, UK",
             IntRange(2, 16),
             TournamentCategory.SENIOR,
             IntRange(0, 3000),
         )
-
     ] 
-    pass
+
+    for t in tournaments:
+        manager.register_tournament(t)
 
 def main():
     #Base.metadata.create_all(engine)
     manager = TournamentManager(MatchManager())
     #register_users(manager)
+    manager.show_playes()
+    print()
+    manager.show_tournaments()
+
+    #register_tournament(manager)
+
     pass
 
 
